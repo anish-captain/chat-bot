@@ -9,6 +9,10 @@ async function sendMessage() {
         return;
     }
 
+    userInput.value = "";
+
+    sendBtn.disabled = true;
+
     const userMessage = document.createElement("div");
 
     userMessage.classList.add("message");
@@ -17,6 +21,17 @@ async function sendMessage() {
     userMessage.textContent = message;
 
     chatBox.appendChild(userMessage);
+
+    const typingMessage = document.createElement("div");
+
+    typingMessage.classList.add("message");
+    typingMessage.classList.add("bot");
+
+    typingMessage.textContent = "AI is typing...";
+
+    chatBox.appendChild(typingMessage);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
     
 try {
     const response = await fetch("http://localhost:3000/chat", {
@@ -31,6 +46,8 @@ try {
 
     const data = await response.json();
 
+    typingMessage.remove();
+
     const botMessage = document.createElement("div");
 
     botMessage.classList.add("message");
@@ -40,13 +57,28 @@ try {
 
     chatBox.appendChild(botMessage);
 
+    sendBtn.disabled = false;
+
     chatBox.scrollTop = chatBox.scrollHeight;
 } catch (error) {
     console.error(error);
-}
-    userInput.value = "";
+
+    typingMessage.remove();
+
+    const errorMessage = document.createElement("div");
+
+    errorMessage.classList.add("message");
+    errorMessage.classList.add("bot");
+
+    errorMessage.textContent =
+        "Sorry, the AI is currently unavailable. Please try again.";
+
+    chatBox.appendChild(errorMessage);
+
+    sendBtn.disabled = false;
 
     chatBox.scrollTop = chatBox.scrollHeight;
+}
 }
 
 sendBtn.addEventListener("click", sendMessage);
