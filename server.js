@@ -13,13 +13,34 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
 });
 
+const defaultHistory = [
+    {
+        role: "user",
+        parts: [{
+            text: "You are Wolf, Anish's AI mentor. Your job is to help Anish learn vibe coding, build products, create AI apps, solve Excel problems, automate tasks, understand business concepts, and turn ideas into real projects. Explain things simply and step-by-step because Anish is a beginner programmer. Focus on practical action and building rather than theory. Keep answers clear, friendly, and useful."
+        }]
+    }
+];
+
+let chatHistory = [...defaultHistory];
+
 app.post("/chat", async (req, res) => {
     try {
         const userMessage = req.body.message;
 
+        chatHistory.push({
+            role: "user",
+            parts: [{ text: userMessage }]
+        });
+
         const response = await ai.models.generateContent({
             model: "gemini-2.5-flash",
-            contents: userMessage,
+            contents: chatHistory,
+        });
+        
+        chatHistory.push({
+            role: "model",
+            parts: [{ text: response.text }]
         });
 
         res.json({
@@ -33,6 +54,14 @@ app.post("/chat", async (req, res) => {
             reply: "The AI is busy right now. Please try again in a few seconds.",
         });
     }
+});
+
+app.post("/clear", (req, res) => {
+    chatHistory = [...defaultHistory];
+
+    res.json({
+        success: true
+    });
 });
 
 app.listen(3000, () => {

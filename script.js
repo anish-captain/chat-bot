@@ -1,6 +1,7 @@
 const sendBtn = document.getElementById("sendBtn");
 const userInput = document.getElementById("userInput");
 const chatBox = document.getElementById("chatBox");
+const clearBtn = document.getElementById("clearBtn");
 
 async function sendMessage() {
     const message = userInput.value.trim();
@@ -87,4 +88,17 @@ userInput.addEventListener("keypress", function(event) {
     if (event.key === "Enter") {
         sendMessage();
     }
+});
+
+clearBtn.addEventListener("click", async function() {
+
+    await fetch("http://localhost:3000/clear", {
+        method: "POST"
+    });
+
+    chatBox.innerHTML = `
+        <div class="message bot">
+            Hello Anish! 👋 I am Wolf.
+        </div>
+    `;
 });
